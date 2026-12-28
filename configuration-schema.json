@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mailwoman Configuration",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "baseUrl": {
+      "title": "Base URL",
+      "type": "string",
+      "format": "uri",
+      "default": "http://localhost:9895",
+      "description": "Base URL of the self-hosted Mailwoman HTTP server (for example http://localhost:9895).",
+      "examples": [
+        "http://localhost:9895",
+        "https://mailwoman.internal.org"
+      ]
+    },
+    "apiKey": {
+      "title": "API Key",
+      "type": "string",
+      "writeOnly": true,
+      "description": "Optional API key sent in the X-API-Key request header."
+    },
+    "timeoutMs": {
+      "title": "Request Timeout (ms)",
+      "type": "integer",
+      "minimum": 1,
+      "default": 30000,
+      "description": "Per-request timeout in milliseconds."
+    }
+  },
+  "required": [
+    "baseUrl"
+  ]
+}

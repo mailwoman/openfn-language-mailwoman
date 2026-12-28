@@ -1,0 +1,66 @@
+{
+  "name": "@mailwoman/openfn-adaptor",
+  "version": "0.1.0",
+  "description": "OpenFn adaptor for offline postal-address parsing, geocoding, and standardization with Mailwoman in DHIS2, OpenCRVS, and KoboToolbox workflows",
+  "keywords": [
+    "openfn",
+    "openfn-adaptor",
+    "mailwoman",
+    "dhis2",
+    "opencrvs",
+    "kobotoolbox",
+    "odk",
+    "commcare",
+    "address-parsing",
+    "geocoding",
+    "reverse-geocoding",
+    "postal-address",
+    "offline"
+  ],
+  "license": "MIT",
+  "homepage": "https://mailwoman.post",
+  "author": {
+    "name": "Teffen Ellis",
+    "email": "teffen@sister.software"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mailwoman/openfn-language-mailwoman.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mailwoman/openfn-language-mailwoman/issues"
+  },
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/cjs/index.js"
+    },
+    "./configuration-schema.json": "./configuration-schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "configuration-schema.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run clean && tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node -e \"require('node:fs').writeFileSync('dist/cjs/package.json', JSON.stringify({ type: 'commonjs' }, null, 2) + '\\n')\"",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.2"
+  }
+}
