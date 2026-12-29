@@ -1,6 +1,6 @@
 {
 	"name": "@mailwoman/openfn-adaptor",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "OpenFn adaptor for offline postal-address parsing, geocoding, and standardization with Mailwoman in DHIS2, OpenCRVS, and KoboToolbox workflows",
 	"keywords": [
 		"address-parsing",
