@@ -29,9 +29,9 @@ Provide credentials in `state.configuration` (or via an OpenFn Lightning credent
 
 ```json
 {
-  "baseUrl": "http://localhost:9895",
-  "apiKey": "optional-api-key",
-  "timeoutMs": 30000
+	"baseUrl": "http://localhost:9895",
+	"apiKey": "optional-api-key",
+	"timeoutMs": 30000
 }
 ```
 
@@ -44,15 +44,15 @@ Provide credentials in `state.configuration` (or via an OpenFn Lightning credent
 
 Every operation returns an OpenFn `(state) => Promise<state>` function and accepts either literal values or `(state) => value` thunks (including nested thunks inside option objects and arrays).
 
-| Operation | HTTP Endpoint | Description |
-| --- | --- | --- |
-| `health()` | `GET /health` | Check server liveness and engine status. |
-| `parse(address, options?)` | `POST /parse` | Parse one address into labeled components and a decoded address tree. |
-| `parseBatch(addresses, options?)` | `POST /parse/batch` | Parse an array of addresses, isolating per-row errors. |
-| `geocode(address, options?)` | `POST /geocode` | Geocode one address to WGS-84 coordinates, resolution tier, and optional positions, access hint, or standardized projection. |
-| `batchGeocode(addresses, options?)` | `POST /batch` | Geocode a batch of addresses in input order. |
-| `reverse(lat, lon, options?)` | `POST /reverse` | Reverse-geocode a WGS-84 coordinate to its administrative containment hierarchy and optional nearest POIs. |
-| `format(input)` | `POST /format` | Render structured `{ components, country }` into postal envelope lines, a formatted string, and a canonical match key. |
+| Operation                                 | HTTP Endpoint       | Description                                                                                                                                                                                                   |
+| ----------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `health()`                                | `GET /health`       | Check server liveness and engine status.                                                                                                                                                                      |
+| `parse(address, options?)`                | `POST /parse`       | Parse one address into labeled components and a decoded address tree.                                                                                                                                         |
+| `parseBatch(addresses, options?)`         | `POST /parse/batch` | Parse an array of addresses, isolating per-row errors.                                                                                                                                                        |
+| `geocode(address, options?)`              | `POST /geocode`     | Geocode one address to WGS-84 coordinates, resolution tier, and optional positions, access hint, or standardized projection.                                                                                  |
+| `batchGeocode(addresses, options?)`       | `POST /batch`       | Geocode a batch of addresses in input order.                                                                                                                                                                  |
+| `reverse(lat, lon, options?)`             | `POST /reverse`     | Reverse-geocode a WGS-84 coordinate to its administrative containment hierarchy and optional nearest POIs.                                                                                                    |
+| `format(input)`                           | `POST /format`      | Render structured `{ components, country }` into postal envelope lines, a formatted string, and a canonical match key.                                                                                        |
 | `standardize(addressOrRequest, options?)` | `POST /standardize` | Verify and standardize a raw address string or structured `{ components, country }` dictionary against registers and postal standards (`national`, `usps-pub28`, `afnor-nf-z-10-011`, `din-5008`, `upu-s42`). |
 
 ### Workflow Helpers
@@ -71,74 +71,64 @@ Every operation returns an OpenFn `(state) => Promise<state>` function and accep
 See [`examples/kobo-to-dhis2.js`](./examples/kobo-to-dhis2.js) for a complete runnable job.
 
 ```js
-import {
-  as,
-  execute,
-  fn,
-  fnIf,
-  geocode,
-  reverse,
-  standardize,
-} from '@mailwoman/openfn-adaptor';
+import { as, execute, fn, fnIf, geocode, reverse, standardize } from "@mailwoman/openfn-adaptor"
 
 const job = execute(
-  as(
-    'standardizedAddress',
-    standardize(
-      (state) => state.data.household_address,
-      (state) => ({
-        country: state.data.country_iso2,
-        postal_standard: 'national',
-        input_mode: 'freeform',
-      }),
-    ),
-  ),
-  as(
-    'geocodedAddress',
-    geocode((state) => state.standardizedAddress.single_line, {
-      include_positions: true,
-    }),
-  ),
-  fnIf(
-    (state) => typeof state.data.gps_lat === 'number',
-    as(
-      'gpsAdmin',
-      reverse(
-        (state) => state.data.gps_lat,
-        (state) => state.data.gps_lon,
-        { layers: ['admin'] },
-      ),
-    ),
-  ),
-  fn((state) => ({
-    ...state,
-    data: {
-      trackedEntityType: 'nEenWmSyUEp',
-      orgUnit: state.data.dhis2_org_unit,
-      geometry: {
-        type: 'Point',
-        coordinates: [state.geocodedAddress.lon, state.geocodedAddress.lat],
-      },
-      attributes: [
-        { attribute: 'VqEFza8wbwA', value: state.standardizedAddress.single_line },
-      ],
-    },
-  })),
-);
+	as(
+		"standardizedAddress",
+		standardize(
+			(state) => state.data.household_address,
+			(state) => ({
+				country: state.data.country_iso2,
+				postal_standard: "national",
+				input_mode: "freeform",
+			})
+		)
+	),
+	as(
+		"geocodedAddress",
+		geocode((state) => state.standardizedAddress.single_line, {
+			include_positions: true,
+		})
+	),
+	fnIf(
+		(state) => typeof state.data.gps_lat === "number",
+		as(
+			"gpsAdmin",
+			reverse(
+				(state) => state.data.gps_lat,
+				(state) => state.data.gps_lon,
+				{ layers: ["admin"] }
+			)
+		)
+	),
+	fn((state) => ({
+		...state,
+		data: {
+			trackedEntityType: "nEenWmSyUEp",
+			orgUnit: state.data.dhis2_org_unit,
+			geometry: {
+				type: "Point",
+				coordinates: [state.geocodedAddress.lon, state.geocodedAddress.lat],
+			},
+			attributes: [{ attribute: "VqEFza8wbwA", value: state.standardizedAddress.single_line }],
+		},
+	}))
+)
 
 const nextState = await job({
-  configuration: {
-    baseUrl: 'http://localhost:9895',
-    apiKey: process.env.MAILWOMAN_API_KEY,
-  },
-  data: {
-    dhis2_org_unit: 'DiszpKrYNg8',
-    household_address: 'Plot 14 Kenyatta Ave, Nairobi, Kenya',
-    country_iso2: 'KE',
-    gps_lat: -1.2841,
-    gps_lon: 36.8219,
-  },
-});
+	configuration: {
+		baseUrl: "http://localhost:9895",
+		apiKey: process.env.MAILWOMAN_API_KEY,
+	},
+	data: {
+		dhis2_org_unit: "DiszpKrYNg8",
+		household_address: "Plot 14 Kenyatta Ave, Nairobi, Kenya",
+		country_iso2: "KE",
+		gps_lat: -1.2841,
+		gps_lon: 36.8219,
+	},
+})
 ```
 
 ## Development
